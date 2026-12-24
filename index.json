@@ -1,6 +1,55 @@
 {
   "name": "OTAKU-MANIAC Extensions",
   "version": 1,
-  "lastUpdated": "2026-12-24T18:51:33.490Z",
-  "sources": []
+  "lastUpdated": "2026-12-24T19:44:37.995Z",
+  "sources": [
+    {
+      "id": "animepahe",
+      "name": "AnimePahe",
+      "file": "extension/animepahe.apk",
+      "url": "https://raw.githubusercontent.com/yuzono/anime-repo/repo/apk/aniyomi-en.animepahe-v16.61.apk",
+      "sha256": "b6307ea45dbe4a012322848f1749bc3349c66cf9499b2162bb19f13dbfc2a44d",
+      "size": 94461
+    },
+    {
+      "id": "anikoto",
+      "name": "Anikoto",
+      "file": "extension/anikoto.apk",
+      "url": "https://raw.githubusercontent.com/yuzono/anime-repo/repo/apk/aniyomi-en.anikoto-v16.16.apk",
+      "sha256": "ac3a96586eaf3631e8454096a1675f74a4ffae7ef8234e33dcaaea765538609d",
+      "size": 117905
+    },
+    {
+      "id": "kotokai",
+      "name": "AnimeKai (Unoriginal)",
+      "file": "extension/kotokai.apk",
+      "url": "https://raw.githubusercontent.com/yuzono/anime-repo/repo/apk/aniyomi-en.kotokai-v16.16.apk",
+      "sha256": "72a4e8c5157491877b4a1d0b1b9bd164560f484b8d98d392116e4d4c46583326",
+      "size": 116797
+    },
+    {
+      "id": "animesuge",
+      "name": "AnimeSuge",
+      "file": "extension/animesuge.apk",
+      "url": "https://raw.githubusercontent.com/yuzono/anime-repo/repo/apk/aniyomi-en.animesuge-v16.15.apk",
+      "sha256": "345b4c161dfa50b7a4ed902b6ba2e4fe3b54a760e398f583c0bb002734da26a0",
+      "size": 101929
+    },
+    {
+      "id": "aniwave",
+      "name": "AniWave (Unoriginal)",
+      "file": "extension/aniwave.apk",
+      "url": "https://raw.githubusercontent.com/yuzono/anime-repo/repo/apk/aniyomi-en.aniwave-v16.18.apk",
+      "sha256": "80fc2e195f12df46d70f117f923f9c6fb60bb0e9db7f0e8c367118f00f1d87a1",
+      "size": 113581
+    },
+    {
+      "id": "kickassanime",
+      "name": "KickAssAnime",
+      "file": "extension/kickassanime.apk",
+      "url": "https://raw.githubusercontent.com/yuzono/anime-repo/repo/apk/aniyomi-en.kickassanime-v16.67.apk",
+      "sha256": "c9a4373ae49325408265899f73dc9f0eaa2d0fd533aecbd1bb65132cec3dc50d",
+      "size": 102517
+    }
+  ]
 }
