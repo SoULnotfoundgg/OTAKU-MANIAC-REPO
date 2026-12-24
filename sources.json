@@ -1,44 +1,48 @@
 {
+  "upstreamManifest": "https://raw.githubusercontent.com/yuzono/anime-repo/repo/index.min.json",
+  "upstreamApkBase": "https://raw.githubusercontent.com/yuzono/anime-repo/repo/apk",
+  "outputDir": "extension",
+  "repoManifest": "index.min.json",
   "sources": [
     {
       "id": "animepahe",
       "name": "AnimePahe",
-      "url": "https://raw.githubusercontent.com/yuzono/anime-repo/repo/apk/aniyomi-en.animepahe-v16.61.apk",
+      "pkg": "eu.kanade.tachiyomi.animeextension.en.animepahe",
       "file": "extension/animepahe.apk",
       "enabled": true
     },
     {
       "id": "anikoto",
       "name": "Anikoto",
-      "url": "https://raw.githubusercontent.com/yuzono/anime-repo/repo/apk/aniyomi-en.anikoto-v16.16.apk",
-      "file": "extension/anikoto.apk",
+      "pkg": "eu.kanade.tachiyomi.animeextension.en.anikoto",
+      "file": "extension/anykoto.apk",
       "enabled": true
     },
     {
       "id": "kotokai",
       "name": "AnimeKai (Unoriginal)",
-      "url": "https://raw.githubusercontent.com/yuzono/anime-repo/repo/apk/aniyomi-en.kotokai-v16.16.apk",
-      "file": "extension/kotokai.apk",
+      "pkg": "eu.kanade.tachiyomi.animeextension.en.kotokai",
+      "file": "extension/kotoku.apk",
       "enabled": true
     },
     {
       "id": "animesuge",
       "name": "AnimeSuge",
-      "url": "https://raw.githubusercontent.com/yuzono/anime-repo/repo/apk/aniyomi-en.animesuge-v16.15.apk",
-      "file": "extension/animesuge.apk",
+      "pkg": "eu.kanade.tachiyomi.animeextension.en.animesuge",
+      "file": "extension/animesearch.apk",
       "enabled": true
     },
     {
       "id": "aniwave",
       "name": "AniWave (Unoriginal)",
-      "url": "https://raw.githubusercontent.com/yuzono/anime-repo/repo/apk/aniyomi-en.aniwave-v16.18.apk",
+      "pkg": "eu.kanade.tachiyomi.animeextension.en.aniwave",
       "file": "extension/aniwave.apk",
       "enabled": true
     },
     {
       "id": "kickassanime",
       "name": "KickAssAnime",
-      "url": "https://raw.githubusercontent.com/yuzono/anime-repo/repo/apk/aniyomi-en.kickassanime-v16.67.apk",
+      "pkg": "eu.kanade.tachiyomi.animeextension.en.kickassanime",
       "file": "extension/kickassanime.apk",
       "enabled": true
     }
