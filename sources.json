@@ -1,0 +1,11 @@
+{
+  "sources": [
+    {
+      "id": "example-plugin",
+      "name": "Example Plugin",
+      "url": "https://raw.githubusercontent.com/OWNER/REPO/main/path/to/plugin.js",
+      "file": "extension/example-plugin.js",
+      "enabled": true
+    }
+  ]
+}
