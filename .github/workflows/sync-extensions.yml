@@ -22,14 +22,53 @@ jobs:
 
       - name: Sync selected extensions and rebuild index.json
         run: |
-          mkdir -p extension
           node -e '
             const fs = require("fs");
-            const indexPath = "index.json";
-            const current = JSON.parse(fs.readFileSync(indexPath, "utf8"));
-            current.lastUpdated = new Date().toISOString();
-            if (!Array.isArray(current.sources)) current.sources = [];
-            fs.writeFileSync(indexPath, JSON.stringify(current, null, 2) + "\n");
+            const path = require("path");
+            const crypto = require("crypto");
+
+            async function run() {
+              const sourcesConfig = JSON.parse(fs.readFileSync("sources.json", "utf8"));
+              const currentIndex = fs.existsSync("index.json")
+                ? JSON.parse(fs.readFileSync("index.json", "utf8"))
+                : { name: "OTAKU-MANIAC Extensions", version: 1, lastUpdated: "", sources: [] };
+
+              const entries = Array.isArray(sourcesConfig.sources) ? sourcesConfig.sources : [];
+              const synced = [];
+
+              for (const src of entries) {
+                if (src.enabled === false) continue;
+
+                const targetFile = src.file || path.join("extension", `${src.id}.js`);
+                const res = await fetch(src.url);
+                if (!res.ok) {
+                  throw new Error(`Failed to fetch ${src.id} (${src.url}): ${res.status}`);
+                }
+
+                const buf = Buffer.from(await res.arrayBuffer());
+                fs.mkdirSync(path.dirname(targetFile), { recursive: true });
+                fs.writeFileSync(targetFile, buf);
+
+                const sha256 = crypto.createHash("sha256").update(buf).digest("hex");
+                synced.push({
+                  id: src.id,
+                  name: src.name || src.id,
+                  file: targetFile.replace(/\\/g, "/"),
+                  url: src.url,
+                  sha256,
+                  size: buf.length
+                });
+              }
+
+              currentIndex.lastUpdated = new Date().toISOString();
+              currentIndex.sources = synced;
+              fs.writeFileSync("index.json", JSON.stringify(currentIndex, null, 2) + "\n");
+            }
+
+            run().catch((err) => {
+              console.error(err);
+              process.exit(1);
+            });
           '
 
       - name: Commit changes if updated
