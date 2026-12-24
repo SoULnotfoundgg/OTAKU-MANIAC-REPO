@@ -1,9 +1,9 @@
 name: Sync Extensions
 
 on:
-  schedule:
-    - cron: "0 */6 * * *"
   workflow_dispatch:
+  schedule:
+    - cron: "0 */3 * * *"
 
 permissions:
   contents: write
@@ -13,70 +13,138 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          node-version: "24"
+          python-version: "3.12"
 
-      - name: Sync selected extensions and rebuild index.json
+      - name: Sync allowlisted extensions and rebuild manifests
+        shell: python
         run: |
-          node -e '
-            const fs = require("fs");
-            const path = require("path");
-            const crypto = require("crypto");
+          import hashlib
+          import json
+          import os
+          import pathlib
+          import urllib.request
+          import zipfile
 
-            async function run() {
-              const sourcesConfig = JSON.parse(fs.readFileSync("sources.json", "utf8"));
-              const currentIndex = fs.existsSync("index.json")
-                ? JSON.parse(fs.readFileSync("index.json", "utf8"))
-                : { name: "OTAKU-MANIAC Extensions", version: 1, lastUpdated: "", sources: [] };
+          with open("sources.json", "r", encoding="utf-8") as f:
+              cfg = json.load(f)
 
-              const entries = Array.isArray(sourcesConfig.sources) ? sourcesConfig.sources : [];
-              const synced = [];
+          upstream_manifest_url = cfg["upstreamManifest"]
+          apk_base = cfg["upstreamApkBase"].rstrip("/")
+          out_dir = pathlib.Path(cfg.get("outputDir", "extension"))
+          repo_manifest_path = pathlib.Path(cfg.get("repoManifest", "index.min.json"))
+          out_dir.mkdir(parents=True, exist_ok=True)
 
-              for (const src of entries) {
-                if (src.enabled === false) continue;
+          req = urllib.request.Request(
+              upstream_manifest_url,
+              headers={"User-Agent": "OTAKU-MANIAC-REPO-Sync/1.0"},
+          )
+          with urllib.request.urlopen(req, timeout=30) as resp:
+              upstream_list = json.loads(resp.read().decode("utf-8"))
 
-                const targetFile = src.file || path.join("extension", `${src.id}.js`);
-                const res = await fetch(src.url);
-                if (!res.ok) {
-                  throw new Error(`Failed to fetch ${src.id} (${src.url}): ${res.status}`);
-                }
+          by_pkg = {item.get("pkg"): item for item in upstream_list if item.get("pkg")}
 
-                const buf = Buffer.from(await res.arrayBuffer());
-                fs.mkdirSync(path.dirname(targetFile), { recursive: true });
-                fs.writeFileSync(targetFile, buf);
+          existing_mirror = {}
+          if pathlib.Path("index.json").exists():
+              try:
+                  prev = json.loads(pathlib.Path("index.json").read_text(encoding="utf-8"))
+                  for entry in prev.get("extensions", []):
+                      if entry.get("pkg"):
+                          existing_mirror[entry["pkg"]] = entry
+              except Exception:
+                  pass
 
-                const sha256 = crypto.createHash("sha256").update(buf).digest("hex");
-                synced.push({
-                  id: src.id,
-                  name: src.name || src.id,
-                  file: targetFile.replace(/\\/g, "/"),
-                  url: src.url,
-                  sha256,
-                  size: buf.length
-                });
-              }
+          repo_manifest = []
+          mirror_entries = []
 
-              currentIndex.lastUpdated = new Date().toISOString();
-              currentIndex.sources = synced;
-              fs.writeFileSync("index.json", JSON.stringify(currentIndex, null, 2) + "\n");
-            }
+          for src in cfg.get("sources", []):
+              if not src.get("enabled", True):
+                  continue
+              pkg = src["pkg"]
+              local_file = pathlib.Path(src["file"])
+              local_file.parent.mkdir(parents=True, exist_ok=True)
 
-            run().catch((err) => {
-              console.error(err);
-              process.exit(1);
-            });
-          '
+              meta = by_pkg.get(pkg)
+              if not meta:
+                  print(f"WARN: {pkg} not found in upstream manifest; skipping")
+                  continue
 
-      - name: Commit changes if updated
+              apk_name = meta["apk"]
+              apk_url = f"{apk_base}/{apk_name}"
+              upstream_ver = str(meta.get("version", ""))
+              upstream_code = meta.get("code")
+
+              prev_entry = existing_mirror.get(pkg, {})
+              needs_download = (
+                  not local_file.exists()
+                  or str(prev_entry.get("version", "")) != upstream_ver
+                  or prev_entry.get("code") != upstream_code
+              )
+
+              if needs_download:
+                  tmp_path = local_file.with_suffix(".apk.tmp")
+                  apk_req = urllib.request.Request(
+                      apk_url,
+                      headers={"User-Agent": "OTAKU-MANIAC-REPO-Sync/1.0"},
+                  )
+                  with urllib.request.urlopen(apk_req, timeout=60) as r, open(tmp_path, "wb") as out:
+                      out.write(r.read())
+
+                  if not zipfile.is_zipfile(tmp_path):
+                      tmp_path.unlink(missing_ok=True)
+                      raise RuntimeError(f"Downloaded file for {pkg} is not a valid APK/ZIP")
+
+                  os.replace(tmp_path, local_file)
+                  print(f"UPDATED: {pkg} -> {local_file} ({apk_name})")
+              else:
+                  print(f"UNCHANGED: {pkg} ({upstream_ver})")
+
+              data = local_file.read_bytes()
+              sha256 = hashlib.sha256(data).hexdigest()
+
+              repo_entry = dict(meta)
+              repo_entry["apk"] = local_file.as_posix()
+              repo_manifest.append(repo_entry)
+
+              mirror_entries.append({
+                  "id": src.get("id", pkg.split(".")[-1]),
+                  "name": src.get("name", meta.get("name", pkg)),
+                  "pkg": pkg,
+                  "file": local_file.as_posix(),
+                  "upstreamApk": apk_name,
+                  "version": upstream_ver,
+                  "code": upstream_code,
+                  "sha256": sha256,
+                  "size": len(data),
+              })
+
+          repo_manifest_path.write_text(
+              json.dumps(repo_manifest, indent=2, ensure_ascii=False) + "\n",
+              encoding="utf-8",
+          )
+
+          mirror_index = {
+              "repo": "OTAKU-MANIAC-REPO",
+              "manifest": repo_manifest_path.as_posix(),
+              "extensions": mirror_entries,
+          }
+          pathlib.Path("index.json").write_text(
+              json.dumps(mirror_index, indent=2, ensure_ascii=False) + "\n",
+              encoding="utf-8",
+          )
+
+      - name: Commit changes if any
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.json extension
-          if ! git diff --staged --quiet; then
-            git commit -m "chore: sync extensions and update index.json"
+          git add -A
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "chore: sync extensions and manifests"
             git push
           fi
