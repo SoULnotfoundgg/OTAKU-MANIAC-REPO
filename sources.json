@@ -1,10 +1,45 @@
 {
   "sources": [
     {
-      "id": "example-plugin",
-      "name": "Example Plugin",
-      "url": "https://raw.githubusercontent.com/OWNER/REPO/main/path/to/plugin.js",
-      "file": "extension/example-plugin.js",
+      "id": "animepahe",
+      "name": "AnimePahe",
+      "url": "https://raw.githubusercontent.com/yuzono/anime-repo/repo/apk/aniyomi-en.animepahe-v16.61.apk",
+      "file": "extension/animepahe.apk",
+      "enabled": true
+    },
+    {
+      "id": "anikoto",
+      "name": "Anikoto",
+      "url": "https://raw.githubusercontent.com/yuzono/anime-repo/repo/apk/aniyomi-en.anikoto-v16.16.apk",
+      "file": "extension/anikoto.apk",
+      "enabled": true
+    },
+    {
+      "id": "kotokai",
+      "name": "AnimeKai (Unoriginal)",
+      "url": "https://raw.githubusercontent.com/yuzono/anime-repo/repo/apk/aniyomi-en.kotokai-v16.16.apk",
+      "file": "extension/kotokai.apk",
+      "enabled": true
+    },
+    {
+      "id": "animesuge",
+      "name": "AnimeSuge",
+      "url": "https://raw.githubusercontent.com/yuzono/anime-repo/repo/apk/aniyomi-en.animesuge-v16.15.apk",
+      "file": "extension/animesuge.apk",
+      "enabled": true
+    },
+    {
+      "id": "aniwave",
+      "name": "AniWave (Unoriginal)",
+      "url": "https://raw.githubusercontent.com/yuzono/anime-repo/repo/apk/aniyomi-en.aniwave-v16.18.apk",
+      "file": "extension/aniwave.apk",
+      "enabled": true
+    },
+    {
+      "id": "kickassanime",
+      "name": "KickAssAnime",
+      "url": "https://raw.githubusercontent.com/yuzono/anime-repo/repo/apk/aniyomi-en.kickassanime-v16.67.apk",
+      "file": "extension/kickassanime.apk",
       "enabled": true
     }
   ]
